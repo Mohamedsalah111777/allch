@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المهندسون المتواجدون الآن — غرفة المتابعة</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { background-color: #0b1120; color: #f8fafc; margin: 0; padding: 14px; }
+  .header {
+    background: #131c31;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .header h1 { margin: 0; font-size: 1.25rem; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+  .clock-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-family: monospace;
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #38bdf8;
+    direction: ltr;
+  }
+  .date-sub { width: 100%; font-size: 0.88rem; color: #94a3b8; margin-top: 2px; }
+  .leaves-bar {
+    background: #172033;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+  .leaves-title { font-weight: bold; color: #fbbf24; margin-bottom: 6px; display: block; }
+  .leave-chip {
+    display: inline-block;
+    background: #1e293b;
+    border: 1px solid #475569;
+    padding: 4px 10px;
+    border-radius: 8px;
+    margin: 3px 4px 3px 0;
+    font-size: 0.84rem;
+    color: #e2e8f0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: #162032;
+    border: 1px solid #26354d;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #34d399;
+    padding: 5px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .status-pill.static {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #38bdf8;
+  }
+  .status-pill.err {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #f87171;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+  .status-pill.static .dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .status-pill.err .dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .loc-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    direction: ltr;
+  }
+  .active-box {
+    background: #1b263b;
+    border: 1px solid #2d3f5e;
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .active-label { color: #94a3b8; font-size: 0.92rem; margin-bottom: 10px; }
+  .eng-name {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #34d399;
+    margin: 4px 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .eng-name.closed { color: #94a3b8; font-size: 1.45rem; }
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fbbf24;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .rot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+  .shift-time {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .handover-box {
+    background: #1a2942;
+    border: 1px solid #2b446e;
+    border-radius: 12px;
+    padding: 13px 14px;
+    text-align: center;
+    color: #e2e8f0;
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .handover-box span.next-eng { color: #38bdf8; font-weight: 800; }
+  .handover-box span.close-warn { color: #fbbf24; font-weight: 700; }
+  .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .action-btn {
+    flex: 1;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .action-btn:hover { background: #26354d; border-color: #38bdf8; color: #38bdf8; }
+  .action-btn.rot-btn { border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
+  .action-btn.rot-btn:hover { border-color: #a855f7; background: rgba(168, 85, 247, 0.15); }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-box {
+    background: #131c31;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
+  .modal-hdr {
+    padding: 14px 18px;
+    background: #1b263b;
+    border-bottom: 1px solid #2d3f5e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-hdr h3 { margin: 0; font-size: 1.08rem; color: #38bdf8; }
+  .close-btn {
+    background: #334155;
+    border: none;
+    color: #f8fafc;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .modal-body { padding: 14px 18px; overflow-y: auto; }
+  .day-block {
+    background: #162032;
+    border: 1px solid #26354d;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .day-block.today-hl { border-color: #34d399; background: rgba(16, 185, 129, 0.08); }
+  .day-title {
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+  .today-tag {
+    background: #10b981;
+    color: #064e3b;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .sh-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-top: 1px dashed #26354d;
+    font-size: 0.88rem;
+    color: #cbd5e1;
+  }
+  .sh-row:first-of-type { border-top: none; }
+  .sh-owner { font-weight: 700; color: #34d399; }
+  .rot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #162032;
+    border: 1px solid #26354d;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .rot-row.next-hl { border-color: #a855f7; background: rgba(168, 85, 247, 0.12); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>📡 المهندسون المتواجدون الآن</h1>
+    <div class="date-sub" id="today-str">جاري تحميل التاريخ...</div>
+  </div>
+  <div class="clock-box" id="live-clock">00:00:00</div>
+</div>
+
+<div class="leaves-bar" id="leaves-summary">
+  <span class="leaves-title">📋 إجازات وتغطيات اليوم:</span>
+  <span style="color:#94a3b8">جاري الفحص...</span>
+</div>
+
+<div class="grid" id="cards-grid"></div>
+
+<div class="modal-overlay" id="info-modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3 id="modal-title">التفاصيل</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const SITES = [
+  {
+    id: 'time',
+    title: 'TIME',
+    url: 'https://time-holidays-default-rtdb.firebaseio.com',
+    is24h: false,
+    hasRotation: false,
+    schedule: {
+      5: [
+        { id: 'fri1', start: 13*60, end: 18*60+30, label: '1:00 م - 6:30 م', startStr: '1:00 م', endStr: '6:30 م', owner: 'حسن' },
+        { id: 'fri2', start: 18*60+30, end: 24*60, label: '6:30 م - 12:00 ص', startStr: '6:30 م', endStr: '12:00 ص', owner: 'لطفي' }
+      ],
+      6: [
+        { id: 'sat1', start: 9*60, end: 17*60+30, label: '9:00 ص - 5:30 م', startStr: '9:00 ص', endStr: '5:30 م', owner: 'حسين' },
+        { id: 'sat2', start: 17*60+30, end: 24*60, label: '5:30 م - 12:00 ص', startStr: '5:30 م', endStr: '12:00 ص', owner: 'لطفي' }
+      ],
+      0: [
+        { id: 'sun1', start: 9*60, end: 16*60+30, label: '9:00 ص - 4:30 م', startStr: '9:00 ص', endStr: '4:30 م', owner: 'لطفي' },
+        { id: 'sun2', start: 16*60+30, end: 24*60, label: '4:30 م - 12:00 ص', startStr: '4:30 م', endStr: '12:00 ص', owner: 'حسن' }
+      ],
+      1: [
+        { id: 'mon1', start: 9*60, end: 16*60+30, label: '9:00 ص - 4:30 م', startStr: '9:00 ص', endStr: '4:30 م', owner: 'حسن' },
+        { id: 'mon2', start: 16*60+30, end: 24*60, label: '4:30 م - 12:00 ص', startStr: '4:30 م', endStr: '12:00 ص', owner: 'صلاح' }
+      ],
+      2: [
+        { id: 'tue1', start: 9*60, end: 16*60+30, label: '9:00 ص - 4:30 م', startStr: '9:00 ص', endStr: '4:30 م', owner: 'صلاح' },
+        { id: 'tue2', start: 16*60+30, end: 24*60, label: '4:30 م - 12:00 ص', startStr: '4:30 م', endStr: '12:00 ص', owner: 'أصور' }
+      ],
+      3: [
+        { id: 'wed1', start: 9*60, end: 16*60+30, label: '9:00 ص - 4:30 م', startStr: '9:00 ص', endStr: '4:30 م', owner: 'حسين' },
+        { id: 'wed2', start: 16*60+30, end: 24*60, label: '4:30 م - 12:00 ص', startStr: '4:30 م', endStr: '12:00 ص', owner: 'أصور' }
+      ],
+      4: [
+        { id: 'thu1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'أصور' },
+        { id: 'thu2', start: 16*60, end: 19*60, label: '4:00 م - 7:00 م', startStr: '4:00 م', endStr: '7:00 م', owner: 'صلاح' },
+        { id: 'thu3', start: 19*60, end: 24*60, label: '7:00 م - 12:00 ص', startStr: '7:00 م', endStr: '12:00 ص', owner: 'حسين' }
+      ]
+    }
+  },
+  {
+    id: 'qahera',
+    title: 'QAHERA',
+    url: 'https://qahera-holidays-default-rtdb.firebaseio.com',
+    is24h: true,
+    hasRotation: false,
+    schedule: {
+      5: [
+        { id: 'q_fri1', start: 7*60, end: 20*60, label: '7:00 ص - 8:00 م', startStr: '7:00 ص', endStr: '8:00 م', owner: 'هشام' },
+        { id: 'q_fri2', start: 20*60, end: 32*60, label: '8:00 م - 8:00 ص', startStr: '8:00 م', endStr: '8:00 ص', owner: 'لطفي' }
+      ],
+      6: [
+        { id: 'q_sat1', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'نصار' },
+        { id: 'q_sat2', start: 20*60, end: 31*60, label: '8:00 م - 7:00 ص', startStr: '8:00 م', endStr: '7:00 ص', owner: 'هشام' }
+      ],
+      0: [
+        { id: 'q_sun1', start: 7*60, end: 16*60, label: '7:00 ص - 4:00 م', startStr: '7:00 ص', endStr: '4:00 م', owner: 'سمير' },
+        { id: 'q_sun2', start: 16*60, end: 25*60, label: '4:00 م - 1:00 ص', startStr: '4:00 م', endStr: '1:00 ص', owner: 'صيام' }
+      ],
+      1: [
+        { id: 'q_mon1', start: 1*60, end: 10*60, label: '1:00 ص - 10:00 ص', startStr: '1:00 ص', endStr: '10:00 ص', owner: 'حسن' },
+        { id: 'q_mon2', start: 10*60, end: 17*60, label: '10:00 ص - 5:00 م', startStr: '10:00 ص', endStr: '5:00 م', owner: 'نصار' },
+        { id: 'q_mon3', start: 17*60, end: 24*60, label: '5:00 م - 12:00 ص', startStr: '5:00 م', endStr: '12:00 ص', owner: 'حسن' }
+      ],
+      2: [
+        { id: 'q_tue1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'لطفي' },
+        { id: 'q_tue2', start: 8*60, end: 19*60, label: '8:00 ص - 7:00 م', startStr: '8:00 ص', endStr: '7:00 م', owner: 'صيام' },
+        { id: 'q_tue3', start: 19*60, end: 27*60, label: '7:00 م - 3:00 ص', startStr: '7:00 م', endStr: '3:00 ص', owner: 'صلاح' }
+      ],
+      3: [
+        { id: 'q_wed1', start: 3*60, end: 10*60, label: '3:00 ص - 10:00 ص', startStr: '3:00 ص', endStr: '10:00 ص', owner: 'سمير' },
+        { id: 'q_wed2', start: 10*60, end: 23*60, label: '10:00 ص - 11:00 م', startStr: '10:00 ص', endStr: '11:00 م', owner: 'نصار' },
+        { id: 'q_wed3', start: 23*60, end: 31*60, label: '11:00 م - 7:00 ص', startStr: '11:00 م', endStr: '7:00 ص', owner: 'حسن' }
+      ],
+      4: [
+        { id: 'q_thu1', start: 7*60, end: 19*60, label: '7:00 ص - 7:00 م', startStr: '7:00 ص', endStr: '7:00 م', owner: 'هشام' },
+        { id: 'q_thu2', start: 19*60, end: 31*60, label: '7:00 م - 7:00 ص', startStr: '7:00 م', endStr: '7:00 ص', owner: 'صلاح' }
+      ]
+    }
+  },
+  {
+    id: 'extra',
+    title: 'EXTRA',
+    url: 'https://extra-holidays-default-rtdb.firebaseio.com',
+    is24h: true,
+    hasRotation: true,
+    schedule: {
+      5: [
+        { id: 'e_fri1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'حسين' },
+        { id: 'e_fri2', start: 8*60, end: 12*60, label: '8:00 ص - 12:00 م', startStr: '8:00 ص', endStr: '12:00 م', owner: 'هشام' },
+        { id: 'e_fri3', start: 12*60, end: 16*60, label: '12:00 م - 4:00 م', startStr: '12:00 م', endStr: '4:00 م', owner: 'شومان' },
+        { id: 'e_fri4', start: 16*60, end: 24*60, label: '4:00 م - 12:00 ص', startStr: '4:00 م', endStr: '12:00 ص', owner: 'شومان' }
+      ],
+      6: [
+        { id: 'e_sat1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'شومان' },
+        { id: 'e_sat2', start: 8*60, end: 16*60, label: '8:00 ص - 4:00 م', startStr: '8:00 ص', endStr: '4:00 م', owner: 'مصطفى' },
+        { id: 'e_sat3', start: 16*60, end: 24*60, label: '4:00 م - 12:00 ص', startStr: '4:00 م', endStr: '12:00 ص', owner: 'حسين' }
+      ],
+      0: [
+        { id: 'e_sun1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'حسين' },
+        { id: 'e_sun2', start: 8*60, end: 16*60, label: '8:00 ص - 4:00 م', startStr: '8:00 ص', endStr: '4:00 م', owner: 'هشام' },
+        { id: 'e_sun3', start: 16*60, end: 24*60, label: '4:00 م - 12:00 ص', startStr: '4:00 م', endStr: '12:00 ص', owner: 'وائل' }
+      ],
+      1: [
+        { id: 'e_mon1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'وائل' },
+        { id: 'e_mon2', start: 8*60, end: 16*60, label: '8:00 ص - 4:00 م', startStr: '8:00 ص', endStr: '4:00 م', owner: 'مصطفى' },
+        { id: 'e_mon3', start: 16*60, end: 24*60, label: '4:00 م - 12:00 ص', startStr: '4:00 م', endStr: '12:00 ص', owner: 'أصور' }
+      ],
+      2: [
+        { id: 'e_tue1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'أصور' },
+        { id: 'e_tue2', start: 8*60, end: 16*60, label: '8:00 ص - 4:00 م', startStr: '8:00 ص', endStr: '4:00 م', owner: 'ROTATION_EXTRA' },
+        { id: 'e_tue3', start: 16*60, end: 24*60, label: '4:00 م - 12:00 ص', startStr: '4:00 م', endStr: '12:00 ص', owner: 'مادا' }
+      ],
+      3: [
+        { id: 'e_wed1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'مادا' },
+        { id: 'e_wed2', start: 8*60, end: 16*60, label: '8:00 ص - 4:00 م', startStr: '8:00 ص', endStr: '4:00 م', owner: 'أصور' },
+        { id: 'e_wed3', start: 16*60, end: 20*60, label: '4:00 م - 8:00 م', startStr: '4:00 م', endStr: '8:00 م', owner: 'حسين' },
+        { id: 'e_wed4', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'مصطفى' }
+      ],
+      4: [
+        { id: 'e_thu1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'أصور' },
+        { id: 'e_thu2', start: 8*60, end: 12*60, label: '8:00 ص - 12:00 م', startStr: '8:00 ص', endStr: '12:00 م', owner: 'وائل' },
+        { id: 'e_thu3', start: 12*60, end: 16*60, label: '12:00 م - 4:00 م', startStr: '12:00 م', endStr: '4:00 م', owner: 'مادا' },
+        { id: 'e_thu4', start: 16*60, end: 20*60, label: '4:00 م - 8:00 م', startStr: '4:00 م', endStr: '8:00 م', owner: 'حسين' },
+        { id: 'e_thu5', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'شومان' }
+      ]
+    }
+  },
+  {
+    id: 'zamalek',
+    title: 'ZAMALEK',
+    url: null,
+    is24h: false,
+    hasRotation: true,
+    schedule: {
+      5: [
+        { id: 'z_fri1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'ROTATION_ZAMALEK' },
+        { id: 'z_fri2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'ROTATION_ZAMALEK' }
+      ],
+      6: [
+        { id: 'z_sat1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'فاروق' },
+        { id: 'z_sat2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'فاروق' }
+      ],
+      0: [
+        { id: 'z_sun1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'فاروق' },
+        { id: 'z_sun2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'فاروق' }
+      ],
+      1: [
+        { id: 'z_mon1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'عبدالرحمن' },
+        { id: 'z_mon2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'عبدالرحمن' }
+      ],
+      2: [
+        { id: 'z_tue1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'بيبرس' },
+        { id: 'z_tue2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'بيبرس' }
+      ],
+      3: [
+        { id: 'z_wed1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'بيبرس' },
+        { id: 'z_wed2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'بيبرس' }
+      ],
+      4: [
+        { id: 'z_thu1', start: 12*60, end: 18*60, label: '12:00 م - 6:00 م', startStr: '12:00 م', endStr: '6:00 م', owner: 'عبدالرحمن' },
+        { id: 'z_thu2', start: 18*60, end: 24*60, label: '6:00 م - 12:00 ص', startStr: '6:00 م', endStr: '12:00 ص', owner: 'عبدالرحمن' }
+      ]
+    }
+  },
+  {
+    id: 'dmc',
+    title: 'DMC',
+    url: null,
+    is24h: false,
+    hasRotation: true,
+    schedule: {
+      5: [
+        { id: 'd_fri1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'ROTATION_DMC_1' },
+        { id: 'd_fri2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'ROTATION_DMC_2' }
+      ],
+      6: [
+        { id: 'd_sat1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'شاكر' },
+        { id: 'd_sat2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'شاكر' }
+      ],
+      0: [
+        { id: 'd_sun1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'وائل' },
+        { id: 'd_sun2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'سمير' }
+      ],
+      1: [
+        { id: 'd_mon1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'سمير' },
+        { id: 'd_mon2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'سمير' }
+      ],
+      2: [
+        { id: 'd_tue1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'مادا' },
+        { id: 'd_tue2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'شاكر' }
+      ],
+      3: [
+        { id: 'd_wed1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'مادا' },
+        { id: 'd_wed2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'مادا' }
+      ],
+      4: [
+        { id: 'd_thu1', start: 9*60, end: 16*60, label: '9:00 ص - 4:00 م', startStr: '9:00 ص', endStr: '4:00 م', owner: 'وائل' },
+        { id: 'd_thu2', start: 16*60, end: 22*60, label: '4:00 م - 10:00 م', startStr: '4:00 م', endStr: '10:00 م', owner: 'وائل' }
+      ]
+    }
+  },
+  {
+    id: 'dmc_mcr',
+    title: 'DMC MCR',
+    url: null,
+    is24h: true,
+    hasRotation: false,
+    schedule: {
+      5: [
+        { id: 'dm_fri1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'إسلام' },
+        { id: 'dm_fri2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'الشيخ' },
+        { id: 'dm_fri3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'إسلام' }
+      ],
+      6: [
+        { id: 'dm_sat1', start: 0, end: 12*60, label: '12:00 ص - 12:00 م', startStr: '12:00 ص', endStr: '12:00 م', owner: 'إسلام' },
+        { id: 'dm_sat2', start: 12*60, end: 20*60, label: '12:00 م - 8:00 م', startStr: '12:00 م', endStr: '8:00 م', owner: 'شهاب' },
+        { id: 'dm_sat3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'الشيخ' }
+      ],
+      0: [
+        { id: 'dm_sun1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'الشيخ' },
+        { id: 'dm_sun2', start: 8*60, end: 12*60, label: '8:00 ص - 12:00 م', startStr: '8:00 ص', endStr: '12:00 م', owner: 'شهاب' },
+        { id: 'dm_sun3', start: 12*60, end: 16*60, label: '12:00 م - 4:00 م', startStr: '12:00 م', endStr: '4:00 م', owner: 'صيام' },
+        { id: 'dm_sun4', start: 16*60, end: 20*60, label: '4:00 م - 8:00 م', startStr: '4:00 م', endStr: '8:00 م', owner: 'ماجد' },
+        { id: 'dm_sun5', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'الشيخ' }
+      ],
+      1: [
+        { id: 'dm_mon1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'الشيخ' },
+        { id: 'dm_mon2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'شهاب' },
+        { id: 'dm_mon3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'صيام' }
+      ],
+      2: [
+        { id: 'dm_tue1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'صيام' },
+        { id: 'dm_tue2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'ماجد' },
+        { id: 'dm_tue3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'شهاب' }
+      ],
+      3: [
+        { id: 'dm_wed1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'شهاب' },
+        { id: 'dm_wed2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'ماجد' },
+        { id: 'dm_wed3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'إسلام' }
+      ],
+      4: [
+        { id: 'dm_thu1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'إسلام' },
+        { id: 'dm_thu2', start: 8*60, end: 24*60, label: '8:00 ص - 12:00 ص', startStr: '8:00 ص', endStr: '12:00 ص', owner: 'صيام' }
+      ]
+    }
+  },
+  {
+    id: 'q_mcr',
+    title: 'Q MCR',
+    url: null,
+    is24h: true,
+    hasRotation: true,
+    schedule: {
+      5: [
+        { id: 'qm_fri1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'ROTATION_QMCR_FRI' },
+        { id: 'qm_fri2', start: 8*60, end: 16*60, label: '8:00 ص - 4:00 م', startStr: '8:00 ص', endStr: '4:00 م', owner: 'احمد' },
+        { id: 'qm_fri3', start: 16*60, end: 24*60, label: '4:00 م - 12:00 ص', startStr: '4:00 م', endStr: '12:00 ص', owner: 'حسين' }
+      ],
+      6: [
+        { id: 'qm_sat1', start: 0, end: 12*60, label: '12:00 ص - 12:00 م', startStr: '12:00 ص', endStr: '12:00 م', owner: 'زايد' },
+        { id: 'qm_sat2', start: 12*60, end: 20*60, label: '12:00 م - 8:00 م', startStr: '12:00 م', endStr: '8:00 م', owner: 'ماجد' },
+        { id: 'qm_sat3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'شهاب' }
+      ],
+      0: [
+        { id: 'qm_sun1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'شهاب' },
+        { id: 'qm_sun2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'ماجد' },
+        { id: 'qm_sun3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'احمد' }
+      ],
+      1: [
+        { id: 'qm_mon1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'احمد' },
+        { id: 'qm_mon2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'حسين' },
+        { id: 'qm_mon3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'اسامه' }
+      ],
+      2: [
+        { id: 'qm_tue1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'اسامه' },
+        { id: 'qm_tue2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'شهاب' },
+        { id: 'qm_tue3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'زايد' }
+      ],
+      3: [
+        { id: 'qm_wed1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'زايد' },
+        { id: 'qm_wed2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'حسين' },
+        { id: 'qm_wed3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'اسامه' }
+      ],
+      4: [
+        { id: 'qm_thu1', start: 0, end: 8*60, label: '12:00 ص - 8:00 ص', startStr: '12:00 ص', endStr: '8:00 ص', owner: 'اسامه' },
+        { id: 'qm_thu2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'احمد' },
+        { id: 'qm_thu3', start: 20*60, end: 24*60, label: '8:00 م - 12:00 ص', startStr: '8:00 م', endStr: '12:00 ص', owner: 'ROTATION_QMCR_THU' }
+      ]
+    }
+  }
+];
+
+const DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAYS_ORDER = new Array(5, 6, 0, 1, 2, 3, 4);
+
+const EXTRA_ROT_POOL = ['وائل', 'مادا', 'هشام', 'مصطفى'];
+const EXTRA_ANCHOR = new Date(2026, 11, 15);
+
+const ZAMALEK_ROT_POOL = ['عبدالرحمن', 'بيبرس', 'فاروق'];
+const ZAMALEK_ANCHOR = new Date(2026, 11, 11);
+
+const DMC_ROT_POOL = [
+  { s1: 'مادا', s2: 'شاكر' },
+  { s1: 'سمير', s2: 'سمير' },
+  { s1: 'وائل', s2: 'وائل' }
+];
+const DMC_ANCHOR = new Date(2026, 11, 11);
+
+const QMCR_ROT_POOL = ['اسامه', 'حسين', 'زايد', 'وائل', 'خالد', 'شهاب', 'ماجد', 'احمد'];
+const QMCR_ANCHOR = new Date(2026, 11, 10);
+
+let dbData = {
+  time: { ok: false, records: [] },
+  qahera: { ok: false, records: [] },
+  extra: { ok: false, records: [] }
+};
+function toYMD(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function getWeeksDiff(anchorDate, targetDate) {
+  const a = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate());
+  const t = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+  return Math.round((t - a) / (7 * 24 * 60 * 60 * 1000));
+}
+
+function getExtraRotationOwner(dateObj) {
+  const y = dateObj.getFullYear(), m = dateObj.getMonth(), day = dateObj.getDate();
+  let tuesdays = [];
+  for (let d = 1; d <= 31; d++) {
+    let dt = new Date(y, m, d);
+    if (dt.getMonth() !== m) break;
+    if (dt.getDay() === 2) tuesdays.push(d);
+  }
+  const idx = tuesdays.indexOf(day);
+  if (idx === 0) return { name: 'أصور', reason: 'أول ثلاثاء في الشهر' };
+  if (idx === 1) return { name: 'حسين', reason: 'ثاني ثلاثاء في الشهر' };
+
+  let count = 0;
+  let step = dateObj >= EXTRA_ANCHOR ? 1 : -1;
+  let cur = new Date(EXTRA_ANCHOR);
+  while (toYMD(cur) !== toYMD(dateObj)) {
+    cur.setDate(cur.getDate() + step);
+    if (cur.getDay() === 2) {
+      let cy = cur.getFullYear(), cm = cur.getMonth(), cd = cur.getDate();
+      let firstTues = 1;
+      while (new Date(cy, cm, firstTues).getDay() !== 2) firstTues++;
+      let nth = Math.floor((cd - firstTues) / 7);
+      if (nth >= 2) count += step;
+    }
+  }
+  let poolIdx = ((count % EXTRA_ROT_POOL.length) + EXTRA_ROT_POOL.length) % EXTRA_ROT_POOL.length;
+  return { name: EXTRA_ROT_POOL[poolIdx], reason: 'دورة روتيشن الثلاثاء' };
+}
+
+function getZamalekRotationOwner(dateObj) {
+  const weeks = getWeeksDiff(ZAMALEK_ANCHOR, dateObj);
+  const idx = ((weeks % ZAMALEK_ROT_POOL.length) + ZAMALEK_ROT_POOL.length) % ZAMALEK_ROT_POOL.length;
+  return { name: ZAMALEK_ROT_POOL[idx], reason: 'روتيشن الجمعة الأسبوعي' };
+}
+
+function getDmcRotationOwner(dateObj) {
+  const weeks = getWeeksDiff(DMC_ANCHOR, dateObj);
+  const idx = ((weeks % DMC_ROT_POOL.length) + DMC_ROT_POOL.length) % DMC_ROT_POOL.length;
+  return { ...DMC_ROT_POOL[idx], reason: 'روتيشن الجمعة الأسبوعي' };
+}
+
+function getQmcrRotationOwner(thursdayDateObj) {
+  const weeks = getWeeksDiff(QMCR_ANCHOR, thursdayDateObj);
+  const idx = ((weeks % QMCR_ROT_POOL.length) + QMCR_ROT_POOL.length) % QMCR_ROT_POOL.length;
+  return { name: QMCR_ROT_POOL[idx], reason: 'روتيشن الليلي (خميس 8م - جمعة 8ص)' };
+}
+
+function extractRecords(raw) {
+  let list = [];
+  function walk(obj) {
+    if (!obj || typeof obj !== 'object') return;
+    if (obj.date && (obj.owner || obj.employee || obj.emp)) {
+      list.push({
+        date: String(obj.date).trim(),
+        shiftId: obj.shiftId || obj.shift_id || '',
+        shiftLabel: obj.shiftLabel || obj.shift || obj.label || '',
+        owner: obj.owner || obj.employee || obj.emp || '',
+        cover: obj.cover || obj.coverBy || obj.substitute || obj.sub || obj.replacement || '',
+        type: obj.type || 'سنوي'
+      });
+      return;
+    }
+    Object.values(obj).forEach(v => walk(v));
+  }
+  walk(raw);
+  return list;
+}
+
+async function fetchAll() {
+  const dbSites = SITES.filter(s => s.url);
+  await Promise.all(dbSites.map(async site => {
+    try {
+      const res = await fetch(site.url + '/.json');
+      if (!res.ok) throw new Error('HTTP');
+      const json = await res.json();
+      dbData[site.id] = { ok: true, records: extractRecords(json) };
+    } catch (e) {
+      dbData[site.id].ok = false;
+    }
+  }));
+  render();
+}
+
+function findCover(siteId, dateStr, shift) {
+  if (!dbData[siteId]) return null;
+  const recs = dbData[siteId].records;
+  return recs.find(r => {
+    if (r.date !== dateStr) return false;
+    if (r.shiftId && shift.id && r.shiftId === shift.id) return true;
+    if (r.owner && r.owner === shift.resolvedOwner) {
+      if (!r.shiftLabel) return true;
+      return r.shiftLabel.includes(shift.startStr) || shift.label.includes(r.shiftLabel);
+    }
+    return false;
+  });
+}
+
+function resolveShift(site, baseDate, rawShift) {
+  let resolvedOwner = rawShift.owner;
+  let rotReason = '';
+
+  if (rawShift.owner === 'ROTATION_EXTRA') {
+    const rot = getExtraRotationOwner(baseDate);
+    resolvedOwner = rot.name;
+    rotReason = rot.reason;
+  } else if (rawShift.owner === 'ROTATION_ZAMALEK') {
+    const rot = getZamalekRotationOwner(baseDate);
+    resolvedOwner = rot.name;
+    rotReason = rot.reason;
+  } else if (rawShift.owner === 'ROTATION_DMC_1') {
+    const rot = getDmcRotationOwner(baseDate);
+    resolvedOwner = rot.s1;
+    rotReason = rot.reason;
+  } else if (rawShift.owner === 'ROTATION_DMC_2') {
+    const rot = getDmcRotationOwner(baseDate);
+    resolvedOwner = rot.s2;
+    rotReason = rot.reason;
+  } else if (rawShift.owner === 'ROTATION_QMCR_THU') {
+    const rot = getQmcrRotationOwner(baseDate);
+    resolvedOwner = rot.name;
+    rotReason = rot.reason;
+  } else if (rawShift.owner === 'ROTATION_QMCR_FRI') {
+    const prevThu = new Date(baseDate);
+    prevThu.setDate(baseDate.getDate() - 1);
+    const rot = getQmcrRotationOwner(prevThu);
+    resolvedOwner = rot.name;
+    rotReason = rot.reason;
+  }
+
+  const dateStr = toYMD(baseDate);
+  const shiftObj = { ...rawShift, resolvedOwner, rotReason, dateStr, dayName: DAYS_AR[baseDate.getDay()] };
+  const cov = site.url ? findCover(site.id, dateStr, shiftObj) : null;
+  shiftObj.activePerson = (cov && cov.cover) ? cov.cover : resolvedOwner;
+  shiftObj.isCovered = Boolean(cov && cov.cover);
+  shiftObj.leaveType = cov ? cov.type : '';
+  return shiftObj;
+}
+
+function openScheduleModal(siteId) {
+  const site = SITES.find(s => s.id === siteId);
+  if (!site) return;
+
+  const now = new Date();
+  const todayDow = now.getDay();
+  const diffToFri = (todayDow - 5 + 7) % 7;
+  const weekFri = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToFri);
+
+  document.getElementById('modal-title').innerText = `📅 الجدول الأسبوعي الكامل — ${site.title}`;
+
+  let html = '';
+  DAYS_ORDER.forEach((dow, idx) => {
+    const dayDate = new Date(weekFri.getFullYear(), weekFri.getMonth(), weekFri.getDate() + idx);
+    const isToday = dow === todayDow;
+    const shifts = site.schedule[dow] || [];
+
+    const rowsHtml = shifts.map(sh => {
+      const res = resolveShift(site, dayDate, sh);
+      const badge = res.isCovered
+        ? `<span style="color:#fbbf24; font-size:0.8rem;"> (بديل م/ ${res.resolvedOwner})</span>`
+        : (res.rotReason ? `<span style="color:#7dd3fc; font-size:0.8rem;"> (روتيشن)</span>` : '');
+      return `
+        <div class="sh-row">
+          <span>⏰ ${sh.label}</span>
+          <span class="sh-owner">م/ ${res.activePerson}${badge}</span>
+        </div>
+      `;
+    }).join('');
+
+    html += `
+      <div class="day-block ${isToday ? 'today-hl' : ''}">
+        <div class="day-title">
+          <span>${DAYS_AR[dow]} (${dayDate.getDate()}/${dayDate.getMonth() + 1})</span>
+          ${isToday ? '<span class="today-tag">اليوم</span>' : ''}
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  });
+
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('info-modal').style.display = 'flex';
+}
+function openRotationModal(siteId) {
+  const site = SITES.find(s => s.id === siteId);
+  if (!site) return;
+
+  document.getElementById('modal-title').innerText = `🔄 جدول الروتيشن القادم — ${site.title}`;
+  const now = new Date();
+  const todayBase = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let html = '';
+
+  if (siteId === 'extra') {
+    const diff = (2 - todayBase.getDay() + 7) % 7;
+    let cur = new Date(todayBase);
+    cur.setDate(cur.getDate() + diff);
+    for (let i = 0; i < 8; i++) {
+      const rot = getExtraRotationOwner(cur);
+      html += `
+        <div class="rot-row ${i === 0 ? 'next-hl' : ''}">
+          <div>
+            <strong>الثلاثاء ${cur.getDate()}/${cur.getMonth() + 1}/${cur.getFullYear()}</strong>
+            <div style="font-size:0.78rem; color:#94a3b8;">8:00 ص - 4:00 م • ${rot.reason}</div>
+          </div>
+          <div style="text-align:left;">
+            <strong style="color:#34d399; font-size:1rem;">👷‍♂️ م/ ${rot.name}</strong>
+            ${i === 0 ? '<div style="font-size:0.75rem; color:#d8b4fe;">القادم</div>' : ''}
+          </div>
+        </div>
+      `;
+      cur.setDate(cur.getDate() + 7);
+    }
+  } else if (siteId === 'zamalek') {
+    const diff = (5 - todayBase.getDay() + 7) % 7;
+    let cur = new Date(todayBase);
+    cur.setDate(cur.getDate() + diff);
+    for (let i = 0; i < 8; i++) {
+      const rot = getZamalekRotationOwner(cur);
+      html += `
+        <div class="rot-row ${i === 0 ? 'next-hl' : ''}">
+          <div>
+            <strong>الجمعة ${cur.getDate()}/${cur.getMonth() + 1}/${cur.getFullYear()}</strong>
+            <div style="font-size:0.78rem; color:#94a3b8;">12:00 م - 12:00 ص (الشيفتين)</div>
+          </div>
+          <div style="text-align:left;">
+            <strong style="color:#34d399; font-size:1rem;">👷‍♂️ م/ ${rot.name}</strong>
+            ${i === 0 ? '<div style="font-size:0.75rem; color:#d8b4fe;">القادم</div>' : ''}
+          </div>
+        </div>
+      `;
+      cur.setDate(cur.getDate() + 7);
+    }
+  } else if (siteId === 'dmc') {
+    const diff = (5 - todayBase.getDay() + 7) % 7;
+    let cur = new Date(todayBase);
+    cur.setDate(cur.getDate() + diff);
+    for (let i = 0; i < 8; i++) {
+      const rot = getDmcRotationOwner(cur);
+      html += `
+        <div class="rot-row ${i === 0 ? 'next-hl' : ''}">
+          <div>
+            <strong>الجمعة ${cur.getDate()}/${cur.getMonth() + 1}/${cur.getFullYear()}</strong>
+            <div style="font-size:0.78rem; color:#94a3b8;">9ص-4م: م/ ${rot.s1} | 4م-10م: م/ ${rot.s2}</div>
+          </div>
+          <div style="text-align:left;">
+            <strong style="color:#34d399; font-size:0.95rem;">👷‍♂️ ${rot.s1} / ${rot.s2}</strong>
+            ${i === 0 ? '<div style="font-size:0.75rem; color:#d8b4fe;">القادم</div>' : ''}
+          </div>
+        </div>
+      `;
+      cur.setDate(cur.getDate() + 7);
+    }
+  } else if (siteId === 'q_mcr') {
+    const diff = (4 - todayBase.getDay() + 7) % 7;
+    let cur = new Date(todayBase);
+    cur.setDate(cur.getDate() + diff);
+    for (let i = 0; i < 8; i++) {
+      const fri = new Date(cur);
+      fri.setDate(cur.getDate() + 1);
+      const rot = getQmcrRotationOwner(cur);
+      html += `
+        <div class="rot-row ${i === 0 ? 'next-hl' : ''}">
+          <div>
+            <strong>ليلة الخميس ${cur.getDate()}/${cur.getMonth() + 1} إلى الجمعة ${fri.getDate()}/${fri.getMonth() + 1}</strong>
+            <div style="font-size:0.78rem; color:#94a3b8;">8:00 م - 8:00 ص (12 ساعة)</div>
+          </div>
+          <div style="text-align:left;">
+            <strong style="color:#34d399; font-size:1rem;">👷‍♂️ م/ ${rot.name}</strong>
+            ${i === 0 ? '<div style="font-size:0.75rem; color:#d8b4fe;">القادم</div>' : ''}
+          </div>
+        </div>
+      `;
+      cur.setDate(cur.getDate() + 7);
+    }
+  }
+
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('info-modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('info-modal').style.display = 'none';
+}
+
+function render() {
+  const now = new Date();
+  document.getElementById('live-clock').innerText = now.toTimeString().split(' ')[0];
+  document.getElementById('today-str').innerText =
+    'اليوم: ' + DAYS_AR[now.getDay()] + ' ' + now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear();
+
+  const todayStr = toYMD(now);
+  const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+  const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  let todayLeaves = [];
+  SITES.filter(s => s.url).forEach(site => {
+    dbData[site.id].records.forEach(r => {
+      if (r.date === todayStr && r.owner && r.cover) {
+        todayLeaves.push(`<span class="leave-chip"><b>${site.title}:</b> إجازة م/ ${r.owner} (${r.type}) ⬅️ البديل: <b>م/ ${r.cover}</b></span>`);
+      }
+    });
+  });
+  document.getElementById('leaves-summary').innerHTML =
+    '<span class="leaves-title">📋 إجازات وتغطيات اليوم (' + todayStr + '):</span>' +
+    (todayLeaves.length ? todayLeaves.join('') : '<span style="color:#94a3b8">لا توجد إجازات مسجلة اليوم في الأماكن المتصلة — الجميع في مواعيدهم الأساسية.</span>');
+
+  let cardsHtml = '';
+
+  SITES.forEach(site => {
+    const isLiveDb = Boolean(site.url);
+    const isOk = isLiveDb ? dbData[site.id].ok : true;
+
+    let statusHtml = '';
+    if (isLiveDb) {
+      statusHtml = `
+        <div class="status-pill ${isOk ? '' : 'err'}">
+          <span class="dot"></span>
+          <span>${isOk ? 'متصل مباشر' : 'تعذر الاتصال'}</span>
+        </div>
+      `;
+    } else {
+      statusHtml = `
+        <div class="status-pill static">
+          <span class="dot"></span>
+          <span>جدول ثابت</span>
+        </div>
+      `;
+    }
+
+    let timeline = [];
+    [
+      { date: yesterday, offset: -1440 },
+      { date: now, offset: 0 },
+      { date: tomorrow, offset: 1440 }
+    ].forEach(slot => {
+      const dayShifts = site.schedule[slot.date.getDay()] || [];
+      dayShifts.forEach(sh => {
+        timeline.push({
+          absStart: slot.offset + sh.start,
+          absEnd: slot.offset + sh.end,
+          resolved: resolveShift(site, slot.date, sh)
+        });
+      });
+    });
+
+    timeline.sort((a, b) => a.absStart - b.absStart);
+
+    const activeItem = timeline.find(item => nowMins >= item.absStart && nowMins < item.absEnd);
+    const nextItem = timeline.find(item => item.absStart >= (activeItem ? activeItem.absEnd : nowMins));
+
+    let activeBlock = '';
+    let handoverBlock = '';
+
+    if (activeItem) {
+      const sh = activeItem.resolved;
+      const coverTag = sh.isCovered
+        ? `<div class="cover-badge">🔄 بديل عن إجازة م/ ${sh.resolvedOwner}</div>`
+        : '';
+      const rotTag = sh.rotReason
+        ? `<div class="rot-badge">🗓️ ${sh.rotReason}</div>`
+        : '';
+
+      activeBlock = `
+        <div class="active-label">المتواجد في الشيفت حالياً:</div>
+        <div class="eng-name">👷‍♂️ م/ ${sh.activePerson}</div>
+        ${coverTag}
+        ${rotTag}
+        <div class="shift-time">🕒 موعد الشيفت: ${sh.label}</div>
+      `;
+
+      const isClosingShift = !site.is24h && (!nextItem || nextItem.absStart > activeItem.absEnd);
+      if (isClosingShift) {
+        const nextStr = nextItem
+          ? `أول شيفت (${nextItem.resolved.dayName} ${nextItem.resolved.startStr}): <span class="next-eng">م/ ${nextItem.resolved.activePerson}</span>`
+          : '';
+        handoverBlock = `
+          <span class="close-warn">🔒 ينتهي العمل الساعة ${sh.endStr} (إغلاق)</span>
+          ${nextStr ? '<br>' + nextStr : ''}
+        `;
+      } else if (nextItem) {
+        const nsh = nextItem.resolved;
+        const nCover = nsh.isCovered ? ` (بديل م/ ${nsh.resolvedOwner})` : '';
+        handoverBlock = `🔄 هيسلم المهندس <span class="next-eng">${nsh.activePerson}${nCover}</span> الساعة ${sh.endStr}`;
+      }
+    } else {
+      activeBlock = `
+        <div class="active-label">حالة المكان حالياً:</div>
+        <div class="eng-name closed">🔒 مغلق (خارج مواعيد الشيفتات)</div>
+        <div class="shift-time">يستأنف العمل مع الشيفت القادم</div>
+      `;
+      if (nextItem) {
+        const nsh = nextItem.resolved;
+        const nCover = nsh.isCovered ? ` (بديل م/ ${nsh.resolvedOwner})` : '';
+        handoverBlock = `🌅 يفتتح العمل (${nsh.dayName}): <span class="next-eng">م/ ${nsh.activePerson}${nCover}</span> الساعة ${nsh.startStr}`;
+      }
+    }
+
+    const rotBtnHtml = site.hasRotation
+      ? `<button class="action-btn rot-btn" onclick="openRotationModal('${site.id}')">🔄 جدول الروتيشن</button>`
+      : '';
+
+    cardsHtml += `
+      <div class="card">
+        <div>
+          <div class="card-top">
+            ${statusHtml}
+            <div class="loc-name">${site.title} 📍</div>
+          </div>
+          <div class="active-box">${activeBlock}</div>
+          <div class="handover-box">${handoverBlock}</div>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="openScheduleModal('${site.id}')">📅 عرض الجدول</button>
+          ${rotBtnHtml}
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('cards-grid').innerHTML = cardsHtml;
+}
+
+fetchAll();
+setInterval(fetchAll, 15000);
+setInterval(render, 1000);
+</script>
+</body>
+</html>
+
