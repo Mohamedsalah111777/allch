@@ -520,7 +520,7 @@ const SITES = [
   {
     id: 'dmc_mcr',
     title: 'DMC MCR',
-    url: null,
+    url: 'https://' + 'dmc-mcr-default-rtdb' + '.firebaseio.com',
     is24h: true,
     hasRotation: false,
     schedule: {
@@ -565,7 +565,7 @@ const SITES = [
   {
     id: 'q_mcr',
     title: 'Q MCR',
-    url: null,
+    url: 'https://' + 'q-mcr-ccdcd-default-rtdb' + '.firebaseio.com',
     is24h: true,
     hasRotation: true,
     schedule: {
@@ -632,8 +632,11 @@ const QMCR_ANCHOR = new Date(2026, 11, 10);
 let dbData = {
   time: { ok: false, records: [] },
   qahera: { ok: false, records: [] },
-  extra: { ok: false, records: [] }
+  extra: { ok: false, records: [] },
+  dmc_mcr: { ok: false, records: [] },
+  q_mcr: { ok: false, records: [] }
 };
+
 function toYMD(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
