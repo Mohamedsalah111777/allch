@@ -357,7 +357,7 @@ const SITES = new Array(
       )
     }
   },
-  {
+ {
     id: 'qahera',
     title: 'QAHERA',
     url: 'https://' + 'qahera-holidays-default-rtdb' + '.firebaseio.com',
@@ -365,12 +365,13 @@ const SITES = new Array(
     hasRotation: false,
     schedule: {
       5: new Array(
-        { id: 'q_fri1', start: 7*60, end: 20*60, label: '7:00 ص - 8:00 م', startStr: '7:00 ص', endStr: '8:00 م', owner: 'هشام' },
-        { id: 'q_fri2', start: 20*60, end: 32*60, label: '8:00 م - 8:00 ص', startStr: '8:00 م', endStr: '8:00 ص', owner: 'لطفي' }
+        { id: 'q_fri1', start: 7*60, end: 12*60, label: '7:00 ص - 12:00 م', startStr: '7:00 ص', endStr: '12:00 م', owner: 'لطفي' },
+        { id: 'q_fri2', start: 12*60, end: 25*60, label: '12:00 م - 1:00 ص', startStr: '12:00 م', endStr: '1:00 ص', owner: 'هشام' }
       ),
       6: new Array(
-        { id: 'q_sat1', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'نصار' },
-        { id: 'q_sat2', start: 20*60, end: 31*60, label: '8:00 م - 7:00 ص', startStr: '8:00 م', endStr: '7:00 ص', owner: 'هشام' }
+        { id: 'q_sat1', start: 1*60, end: 8*60, label: '1:00 ص - 8:00 ص', startStr: '1:00 ص', endStr: '8:00 ص', owner: 'لطفي' },
+        { id: 'q_sat2', start: 8*60, end: 20*60, label: '8:00 ص - 8:00 م', startStr: '8:00 ص', endStr: '8:00 م', owner: 'نصار' },
+        { id: 'q_sat3', start: 20*60, end: 31*60, label: '8:00 م - 7:00 ص', startStr: '8:00 م', endStr: '7:00 ص', owner: 'هشام' }
       ),
       0: new Array(
         { id: 'q_sun1', start: 7*60, end: 16*60, label: '7:00 ص - 4:00 م', startStr: '7:00 ص', endStr: '4:00 م', owner: 'سمير' },
@@ -397,6 +398,7 @@ const SITES = new Array(
       )
     }
   },
+
   {
     id: 'extra',
     title: 'EXTRA',
